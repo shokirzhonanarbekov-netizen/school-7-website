@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Школа №7 — Официальный портал</title>
+    <style>
+        :root {
+            --navy: #0f2537;
+            --crimson: #b91c1c;
+            --gold: #f59e0b;
+            --bg: #f8fafc;
+            --white: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.6; }
+
+        header { background: var(--navy); color: var(--white); padding: 15px 20px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .top-bar { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .shield { background: var(--crimson); border: 2px solid var(--gold); color: var(--white); font-weight: 900; width: 42px; height: 42px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .logo h1 { font-size: 20px; letter-spacing: 0.5px; text-transform: uppercase; }
+        .logo span { font-size: 12px; color: var(--gold); display: block; }
+        .user-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .user-email { font-size: 12px; color: #fde68a; }
+        .auth-btn { background: var(--crimson); color: white; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
+        .logout-btn { background: #334155; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
+
+        nav { background: #16324a; padding: 10px 20px; overflow-x: auto; white-space: nowrap; }
+        .nav-links { max-width: 1100px; margin: 0 auto; display: flex; gap: 10px; }
+        .nav-links button { background: transparent; border: none; color: #cbd5e1; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
+        .nav-links button.active, .nav-links button:hover { background: var(--white); color: var(--navy); }
+
+        main { max-width: 1100px; margin: 25px auto; padding: 0 20px; min-height: 70vh; }
+        .section { display: none; animation: fadeIn 0.25s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        .hero { background: linear-gradient(135deg, var(--navy) 0%, #1e3a8a 100%); color: white; padding: 36px 24px; border-radius: 16px; margin-bottom: 24px; border-bottom: 5px solid var(--crimson); }
+        .hero h2 { font-size: 26px; margin-bottom: 10px; }
+        .hero p { color: #e2e8f0; max-width: 620px; }
+        .badge { background: var(--gold); color: var(--navy); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; text-transform: uppercase; display: inline-block; margin-bottom: 10px; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; }
+        .card { background: var(--white); padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-top: 4px solid var(--navy); }
+        .card.red { border-top-color: var(--crimson); }
+        .card h3 { margin-bottom: 8px; color: var(--navy); }
+        .date { font-size: 12px; color: var(--crimson); font-weight: 700; margin-bottom: 6px; display: block; }
+
+        .admin-panel { display: none; background: #fffbeb; border: 2px solid var(--gold); border-radius: 14px; padding: 20px; margin-bottom: 24px; }
+        .admin-panel.visible { display: block; }
+        .admin-panel h3 { color: var(--navy); margin-bottom: 12px; }
+        .admin-form { display: grid; gap: 10px; margin-bottom: 18px; }
+        .admin-form input, .admin-form textarea, .admin-form select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; background: white; }
+        .btn-primary { background: var(--navy); color: white; border: none; padding: 11px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; }
+        .btn-del { margin-top: 10px; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+        .schedule-controls { margin-bottom: 15px; display: flex; gap: 10px; flex-wrap: wrap; }
+        select { padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 15px; font-weight: 600; background: white; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: var(--navy); color: white; }
+
+        .gallery-box { height: 170px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 10px; text-align: center; padding: 10px; }
+
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); align-items: center; justify-content: center; padding: 20px; z-index: 200; }
+        .modal.open { display: flex; }
+        .modal-content { background: white; padding: 24px; border-radius: 14px; width: 100%; max-width: 380px; }
+        .modal-content input { width: 100%; padding: 10px; margin: 8px 0 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
+        .close-modal { float: right; cursor: pointer; font-weight: bold; color: var(--muted); }
+        .status-msg { font-size: 13px; margin-top: 10px; color: var(--crimson); font-weight: 600; }
+
+        footer { background: var(--navy); color: #cbd5e1; text-align: center; padding: 25px 20px; margin-top: 40px; }
+        footer strong { color: var(--gold); }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="top-bar">
+        <div class="logo">
+            <div class="shield">№7</div>
+            <div>
+                <h1>Школа №7</h1>
+                <span>Знания • Лидерство • Будущее</span>
+            </div>
+        </div>
+        <div class="user-box">
+            <span id="userEmailLabel" class="user-email"></span>
+            <button id="openLoginBtn" class="auth-btn">Войти</button>
+            <button id="logoutBtn" class="logout-btn" style="display:none;">Выйти</button>
+        </div>
+    </div>
+</header>
+
+<nav>
+    <div class="nav-links">
+        <button class="active" onclick="showTab('home', this)">Главная</button>
+        <button onclick="showTab('news', this)">Новости</button>
+        <button onclick="showTab('schedule', this)">Расписание</button>
+        <button onclick="showTab('students', this)">Ученикам</button>
+        <button onclick="showTab('teachers', this)">Учителям</button>
+        <button onclick="showTab('gallery', this)">Галерея</button>
+    </div>
+</nav>
+
+<main>
+    <!-- ПАНЕЛЬ АДМИНИСТРАТОРА -->
+    <div id="adminPanel" class="admin-panel">
+        <h3>🛠 Панель администратора (Шокиржон)</h3>
+        <div class="admin-form">
+            <strong>Добавить новость / объявление</strong>
+            <input type="text" id="newsTag" placeholder="Метка (например: ОБЪЯВЛЕНИЕ или СПОРТ)">
+            <input type="text" id="newsTitle" placeholder="Заголовок новости">
+            <textarea id="newsText" rows="3" placeholder="Текст новости..."></textarea>
+            <button id="addNewsBtn" class="btn-primary">Опубликовать новость</button>
+        </div>
+
+        <div class="admin-form" style="margin-top:16px; border-top:1px solid #fcd34d; padding-top:14px;">
+            <strong>Добавить урок в расписание</strong>
+            <select id="adminClassSelect">
+                <option value="9A">9 «А» класс</option>
+                <option value="9B">9 «Б» класс</option>
+                <option value="10A">10 «А» класс</option>
+            </select>
+            <input type="text" id="lessonNum" placeholder="№ урока (например: 1)">
+            <input type="text" id="lessonTime" placeholder="Время (например: 08:30 - 09:15)">
+            <input type="text" id="lessonSubject" placeholder="Предмет (например: Математика)">
+            <input type="text" id="lessonRoom" placeholder="Кабинет (например: Каб. 204)">
+            <button id="addLessonBtn" class="btn-primary">Добавить урок в базу</button>
+        </div>
+    </div>
+
+    <!-- ГЛАВНАЯ -->
+    <div id="home" class="section active">
+        <div class="hero">
+            <span class="badge">Добро пожаловать</span>
+            <h2>Официальный портал Школы №7</h2>
+            <p>Современная образовательная среда, спортивные достижения и цифровые технологии для учеников и учителей.</p>
+        </div>
+        <div class="grid">
+            <div class="card">
+                <h3>📚 Учебный процесс</h3>
+                <p>Актуальное расписание занятий, подготовка к экзаменам и предметные олимпиады.</p>
+            </div>
+            <div class="card red">
+                <h3>🏆 Школьная лига</h3>
+                <p>Футбольные турниры, спортивные секции и межшкольные соревнования.</p>
+            </div>
+            <div class="card">
+                <h3>💻 Цифровая школа</h3>
+                <p>Личные аккаунты пользователей, живое расписание и оперативные объявления.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- НОВОСТИ -->
+    <div id="news" class="section">
+        <h2 style="margin-bottom: 15px;">Новости и объявления</h2>
+        <div id="newsList" class="grid"></div>
+    </div>
+
+    <!-- РАСПИСАНИЕ -->
+    <div id="schedule" class="section">
+        <h2 style="margin-bottom: 15px;">Расписание уроков</h2>
+        <div class="schedule-controls">
+            <select id="classSelect">
+                <option value="9A">9 «А» класс</option>
+                <option value="9B">9 «Б» класс</option>
+                <option value="10A">10 «А» класс</option>
+            </select>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Время</th>
+                    <th>Предмет</th>
+                    <th>Кабинет</th>
+                </tr>
+            </thead>
+            <tbody id="scheduleBody"></tbody>
+        </table>
+    </div>
+
+    <!-- УЧЕНИКАМ -->
+    <div id="students" class="section">
+        <h2 style="margin-bottom: 15px;">Раздел учеников</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>👔 Школьная форма</h3>
+                <p>Классический деловой стиль: белый верх, тёмный низ. Спортивная форма на уроках физкультуры.</p>
+            </div>
+            <div class="card red">
+                <h3>🥇 Доска почёта</h3>
+                <p>Победители олимпиад, активисты школы и лучшие спортсмены четверти.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- УЧИТЕЛЯМ -->
+    <div id="teachers" class="section">
+        <h2 style="margin-bottom: 15px;">Педагогический состав</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Администрация школы</h3>
+                <p>Директор школы и завучи по учебной и воспитательной работе.</p>
+            </div>
+            <div class="card">
+                <h3>Кафедра точных наук</h3>
+                <p>Учителя математики, физики и информатики (ИВТ).</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ГАЛЕРЕЯ -->
+    <div id="gallery" class="section">
+        <h2 style="margin-bottom: 15px;">Галерея фотографий</h2>
+        <div class="grid">
+            <div class="card">
+                <div class="gallery-box" style="background: linear-gradient(45deg, #0f2537, #2563eb); color: white;">Здание Школы №7</div>
+                <p>Главный вход и школьный двор</p>
+            </div>
+            <div class="card">
+                <div class="gallery-box" style="background: linear-gradient(45deg, #b91c1c, #f59e0b); color: white;">Спортивный зал</div>
+                <p>Тренировки и школьные турниры</p>
+            </div>
+            <div class="card">
+                <div class="gallery-box" style="background: linear-gradient(45deg, #065f46, #10b981); color: white;">Кабинет ИВТ</div>
+                <p>Уроки информатики и программирования</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- ОКНО ВХОДА -->
+<div id="authModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" id="closeModalBtn">✕ Закрыть</span>
+        <h3 style="margin-bottom: 10px;">Вход в аккаунт</h3>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">Введите email и пароль, выданные администратором.</p>
+        <input type="email" id="loginEmail" placeholder="Email">
+        <input type="password" id="loginPassword" placeholder="Пароль">
+        <button id="submitLoginBtn" class="btn-primary" style="width:100%;">Войти</button>
+        <div id="authStatus" class="status-msg"></div>
+    </div>
+</div>
+
+<footer>
+    <p>© 2026 Официальный сайт Школы №7. Все права защищены.</p>
+    <p style="margin-top: 8px;"><strong>Создатель сайта — Шокиржон Анарбеков</strong></p>
+</footer>
+
+<script>
+    window.showTab = function(tabId, btn) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        if (btn) btn.classList.add('active');
+    };
+</script>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const ADMIN_UID = "FOmEJdGuZ0QMS6nPwVABx0uBfFb2";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDGZ_EupFj7pR4mKa442zyMMWBRrbgIjxA",
+        authDomain: "school-7-bd1cb.firebaseapp.com",
+        projectId: "school-7-bd1cb",
+        storageBucket: "school-7-bd1cb.firebasestorage.app",
+        messagingSenderId: "921702747843",
+        appId: "1:921702747843:web:baaab08d6b825320bf5c76",
+        measurementId: "G-GP9XTV6R3C"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let isAdmin = false;
+
+    const modal = document.getElementById("authModal");
+    const openLoginBtn = document.getElementById("openLoginBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const submitLoginBtn = document.getElementById("submitLoginBtn");
+    const authStatus = document.getElementById("authStatus");
+    const userEmailLabel = document.getElementById("userEmailLabel");
+    const adminPanel = document.getElementById("adminPanel");
+
+    openLoginBtn.onclick = () => { authStatus.textContent = ""; modal.classList.add("open"); };
+    closeModalBtn.onclick = () => modal.classList.remove("open");
+
+    submitLoginBtn.onclick = async () => {
+        const email = document.getElementById("loginEmail").value.trim();
+        const pass = document.getElementById("loginPassword").value;
+        authStatus.textContent = "Входим...";
+        try {
+            await signInWithEmailAndPassword(auth, email, pass);
+            modal.classList.remove("open");
+        } catch (err) {
+            authStatus.textContent = "Ошибка входа: проверьте email и пароль.";
+        }
+    };
+
+    logoutBtn.onclick = async () => {
+        await signOut(auth);
+    };
+
+    onAuthStateChanged(auth, (user) => {
+        isAdmin = Boolean(user && user.uid === ADMIN_UID);
+        if (user) {
+            userEmailLabel.textContent = user.email;
+            openLoginBtn.style.display = "none";
+            logoutBtn.style.display = "inline-block";
+        } else {
+            userEmailLabel.textContent = "";
+            openLoginBtn.style.display = "inline-block";
+            logoutBtn.style.display = "none";
+        }
+        adminPanel.classList.toggle("visible", isAdmin);
+        renderNews();
+    });
+
+    let newsItems = [];
+    const newsListEl = document.getElementById("newsList");
+
+    function renderNews() {
+        if (!newsItems.length) {
+            newsListEl.innerHTML = `
+                <div class="card red">
+                    <span class="date">ОБЪЯВЛЕНИЕ</span>
+                    <h3>Добро пожаловать на сайт Школы №7!</h3>
+                    <p>Войдите как администратор, чтобы добавить первую живую новость в базу данных.</p>
+                </div>`;
+            return;
+        }
+        newsListEl.innerHTML = newsItems.map((item, idx) => `
+            <div class="card ${idx % 2 === 0 ? "red" : ""}">
+                <span class="date">${escapeHtml(item.tag || "НОВОСТЬ")}</span>
+                <h3>${escapeHtml(item.title || "")}</h3>
+                <p>${escapeHtml(item.text || "")}</p>
+                ${isAdmin ? `<button class="btn-del" data-del-news="${item.id}">Удалить</button>` : ""}
+            </div>
+        `).join("");
+
+        document.querySelectorAll("[data-del-news]").forEach(btn => {
+            btn.onclick = async () => {
+                await deleteDoc(doc(db, "news", btn.getAttribute("data-del-news")));
+            };
+        });
+    }
+
+    onSnapshot(query(collection(db, "news"), orderBy("createdAt", "desc")), (snap) => {
+        newsItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderNews();
+    });
+
+    document.getElementById("addNewsBtn").onclick = async () => {
+        if (!isAdmin) return;
+        const tag = document.getElementById("newsTag").value.trim() || "ОБЪЯВЛЕНИЕ";
+        const title = document.getElementById("newsTitle").value.trim();
+        const text = document.getElementById("newsText").value.trim();
+        if (!title || !text) return alert("Заполните заголовок и текст новости.");
+
+        await addDoc(collection(db, "news"), {
+            tag,
+            title,
+            text,
+            createdAt: Date.now()
+        });
+        document.getElementById("newsTitle").value = "";
+        document.getElementById("newsText").value = "";
+        alert("Новость опубликована!");
+    };
+
+    let lessons = [];
+    const classSelect = document.getElementById("classSelect");
+    const scheduleBody = document.getElementById("scheduleBody");
+
+    function renderSchedule() {
+        const selectedClass = classSelect.value;
+        const filtered = lessons.filter(l => l.className === selectedClass);
+        if (!filtered.length) {
+            scheduleBody.innerHTML = `<tr><td colspan="4">Для этого класса пока нет записей в базе. Войдите как администратор, чтобы добавить уроки.</td></tr>`;
+            return;
+        }
+        scheduleBody.innerHTML = filtered.map(l => `
+            <tr>
+                <td>${escapeHtml(String(l.num || ""))}</td>
+                <td>${escapeHtml(l.time || "")}</td>
+                <td><strong>${escapeHtml(l.subject || "")}</strong></td>
+                <td>${escapeHtml(l.room || "")}</td>
+            </tr>
+        `).join("");
+    }
+
+    classSelect.onchange = renderSchedule;
+
+    onSnapshot(collection(db, "schedule"), (snap) => {
+        lessons = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderSchedule();
+    });
+
+    document.getElementById("addLessonBtn").onclick = async () => {
+        if (!isAdmin) return;
+        const className = document.getElementById("adminClassSelect").value;
+        const num = document.getElementById("lessonNum").value.trim();
+        const time = document.getElementById("lessonTime").value.trim();
+        const subject = document.getElementById("lessonSubject").value.trim();
+        const room = document.getElementById("lessonRoom").value.trim();
+        if (!num || !time || !subject) return alert("Заполните №, время и предмет.");
+
+        await addDoc(collection(db, "schedule"), {
+            className,
+            num,
+            time,
+            subject,
+            room
+        });
+        document.getElementById("lessonNum").value = "";
+        document.getElementById("lessonTime").value = "";
+        document.getElementById("lessonSubject").value = "";
+        document.getElementById("lessonRoom").value = "";
+        alert("Урок добавлен в расписание!");
+    };
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+</script>
+</body>
+</html>
